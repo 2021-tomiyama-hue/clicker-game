@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>超不動産クリッカー</title>
+
+<style>
+
+body{
+font-family:sans-serif;
+background:#121212;
+color:white;
+text-align:center;
+}
+
+#mainClick{
+width:200px;
+height:200px;
+border-radius:50%;
+font-size:30px;
+border:none;
+background:#3aa6ff;
+color:white;
+margin:30px;
+cursor:pointer;
+}
+
+#mainClick:active{
+transform:scale(0.9);
+}
+
+.moneyPop{
+position:absolute;
+font-weight:bold;
+animation:pop 1s forwards;
+}
+
+@keyframes pop{
+0%{opacity:1;transform:translateY(0);}
+100%{opacity:0;transform:translateY(-80px);}
+}
+
+.shop{
+max-width:500px;
+margin:auto;
+}
+
+.item{
+border:1px solid #444;
+padding:10px;
+margin:6px;
+}
+
+button{
+padding:6px 12px;
+}
+
+</style>
+</head>
+
+<body>
+
+<h1>🏢 超不動産クリッカー</h1>
+
+<h2>所持金: <span id="money">0</span>円</h2>
+<h3>1クリック: <span id="perClick">1</span></h3>
+<h3>自動収入: <span id="auto">0</span>/秒</h3>
+
+<button id="mainClick">💰</button>
+
+<div class="shop">
+<h2>物件ショップ</h2>
+<div id="shop"></div>
+</div>
+
+<script>
+
+let money = 0
+let perClick = 1
+let autoIncome = 0
+
+const buildings = [
+
+{name:"古い小屋",cost:20,click:1,auto:0},
+{name:"小さな家",cost:50,click:2,auto:0},
+{name:"アパート",cost:120,click:3,auto:1},
+{name:"小マンション",cost:250,click:4,auto:1},
+{name:"マンション",cost:500,click:5,auto:2},
+{name:"高級マンション",cost:900,click:7,auto:2},
+{name:"ビル",cost:1500,click:9,auto:3},
+{name:"大型ビル",cost:2500,click:12,auto:4},
+{name:"ショッピングモール",cost:4000,click:15,auto:5},
+{name:"高級ホテル",cost:6500,click:18,auto:6},
+{name:"テーマパーク",cost:10000,click:22,auto:8},
+{name:"巨大スタジアム",cost:15000,click:27,auto:10},
+{name:"宇宙ホテル",cost:22000,click:33,auto:13},
+{name:"月面基地",cost:32000,click:40,auto:16},
+{name:"火星都市",cost:45000,click:48,auto:20},
+{name:"未来都市",cost:65000,click:57,auto:25},
+{name:"超未来都市",cost:90000,click:70,auto:30},
+{name:"銀河都市",cost:120000,click:85,auto:40},
+{name:"星系国家",cost:170000,click:110,auto:55},
+{name:"宇宙帝国",cost:250000,click:150,auto:80}
+
+]
+
+function update(){
+
+document.getElementById("money").textContent = Math.floor(money)
+document.getElementById("perClick").textContent = perClick
+document.getElementById("auto").textContent = autoIncome
+
+let html=""
+
+for(let i=0;i<buildings.length;i++){
+
+html+=`
+<div class="item">
+<b>${buildings[i].name}</b><br>
+価格 ${buildings[i].cost}円<br>
+クリック +${buildings[i].click}<br>
+自動 +${buildings[i].auto}/秒<br>
+<button onclick="buy(${i})">購入</button>
+</div>
+`
+
+}
+
+document.getElementById("shop").innerHTML=html
+
+save()
+
+}
+
+function buy(i){
+
+if(money>=buildings[i].cost){
+
+money-=buildings[i].cost
+perClick+=buildings[i].click
+autoIncome+=buildings[i].auto
+
+buildings[i].cost=Math.floor(buildings[i].cost*1.7)
+
+update()
+
+}
+
+}
+
+document.getElementById("mainClick").onclick=function(e){
+
+money+=perClick
+
+let pop=document.createElement("div")
+pop.className="moneyPop"
+pop.innerText="+"+perClick
+pop.style.left=e.pageX+"px"
+pop.style.top=e.pageY+"px"
+
+document.body.appendChild(pop)
+
+setTimeout(()=>pop.remove(),1000)
+
+update()
+
+}
+
+setInterval(function(){
+
+money+=autoIncome
+update()
+
+},1000)
+
+function save(){
+
+localStorage.setItem("money",money)
+localStorage.setItem("perClick",perClick)
+localStorage.setItem("autoIncome",autoIncome)
+
+}
+
+function load(){
+
+money=parseFloat(localStorage.getItem("money"))||0
+perClick=parseFloat(localStorage.getItem("perClick"))||1
+autoIncome=parseFloat(localStorage.getItem("autoIncome"))||0
+
+}
+
+load()
+update()
+
+</script>
+
+</body>
+</html>
+<h2>転生</h2>
+<p>転生ポイント: <span id="rp">0</span></p>
+<button onclick="rebirth()">転生する (1000000円)</button>
+
+<h2>転生強化</h2>
+<div id="rebirthShop"></div>
